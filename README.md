@@ -187,20 +187,20 @@ Manages **invoices, payments, and financial data**.
 
 ## Additional Implemented Features (Extra Points)
 
-### ✔ API Gateway
+### API Gateway
 
 * Central entry point for frontend
 * Handles routing, authentication validation, and request forwarding
 
-### ✔ PDF Generation
+### PDF Generation
 
 * Invoice PDFs generated in Billing Service
 
-### ✔ Asynchronous Communication
+### Asynchronous Communication
 
 * Events such as `APPOINTMENT_COMPLETED` are published via message broker
 
-### ✔ Containerization
+### Containerization
 
 * Each service runs in its own Docker container
 * Docker Compose for local development
