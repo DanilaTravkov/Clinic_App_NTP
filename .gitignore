@@ -1,0 +1,31 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Frontend
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+/frontend/*.tsbuildinfo
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+
+# Docker/runtime data
+*.log
+mosquitto/data/
+mosquitto/log/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Generated credentials or local notes
+CREDENTIALS.md

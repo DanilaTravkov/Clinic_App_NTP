@@ -1,0 +1,8 @@
+error: failed to load manifest for workspace member `C:\NTP\patient-service`
+referenced by workspace at `C:\NTP\Cargo.toml`
+
+Caused by:
+  failed to read `C:\NTP\patient-service\Cargo.toml`
+
+Caused by:
+  The system cannot find the file specified. (os error 2)

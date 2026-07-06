@@ -1,0 +1,9 @@
+[workspace]
+members = [
+  "api-gateway",
+  "auth-service",
+  "patient-service",
+  "medical-service",
+  "billing-service"
+]
+resolver = "2"

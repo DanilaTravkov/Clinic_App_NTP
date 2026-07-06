@@ -1,0 +1,144 @@
+services:
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8081
+      PATIENT_SERVICE_URL: http://patient-service:8082
+      MEDICAL_SERVICE_URL: http://medical-service:8083
+      BILLING_SERVICE_URL: http://billing-service:8084
+    ports:
+      - "8080:8080"
+    depends_on:
+      auth-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+      medical-service:
+        condition: service_started
+      billing-service:
+        condition: service_started
+    restart: unless-stopped
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    environment:
+      JWT_SECRET: dev-secret-change-me
+      ROLE_PROVISION_BOOTSTRAP_KEY: dev-bootstrap-key-change-me
+      COOKIE_SECURE: "false"
+      DATABASE_URL: postgres://hospital:hospital@postgres:5432/hospital_db
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+    ports:
+      - "8081:8081"
+    depends_on:
+      ntp-postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    restart: unless-stopped
+
+  patient-service:
+    build: ./patient-service
+    container_name: patient-service
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8081
+      DATABASE_URL: postgres://hospital:hospital@postgres:5432/hospital_db
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+    ports:
+      - "8082:8082"
+    depends_on:
+      auth-service:
+        condition: service_started
+      ntp-postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    restart: unless-stopped
+
+  medical-service:
+    build: ./medical-service
+    container_name: medical-service
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8081
+      PATIENT_SERVICE_URL: http://patient-service:8082
+      MONGODB_URL: mongodb://mongodb:27017/medical_db
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+    ports:
+      - "8083:8083"
+    depends_on:
+      auth-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+      ntp-mongodb:
+        condition: service_started
+      mosquitto:
+        condition: service_started
+    restart: unless-stopped
+
+  billing-service:
+    build: ./billing-service
+    container_name: billing-service
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8081
+      PATIENT_SERVICE_URL: http://patient-service:8082
+      MEDICAL_SERVICE_URL: http://medical-service:8083
+      DATABASE_URL: postgres://hospital:hospital@postgres:5432/hospital_db
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+    ports:
+      - "8084:8084"
+    depends_on:
+      auth-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+      medical-service:
+        condition: service_started
+      ntp-postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    restart: unless-stopped
+
+  ntp-postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: hospital
+      POSTGRES_PASSWORD: hospital
+      POSTGRES_DB: hospital_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hospital -d hospital_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ntp-mongodb:
+    image: mongo:7
+    container_name: mongodb
+    environment:
+      MONGO_INITDB_DATABASE: medical_db
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  mongodb_data:
+  mosquitto_data:
+  mosquitto_log:
