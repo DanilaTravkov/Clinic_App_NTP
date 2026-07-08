@@ -8,12 +8,13 @@ export function CrmLayout() {
   const { isAuthenticated, sessionHydrated, role, status, clearAuth, setStatus } = useCrm();
   const location = useLocation();
   const canWrite = role === "doctor" || role === "admin";
+  const canAccessAdmin = role === "admin";
   const navItems = [
     { to: "/", label: "Overview" },
     { to: "/patients", label: role === "patient" ? "My Profile" : "Patients" },
     { to: "/medical", label: role === "patient" ? "Book Visit" : "Medical" },
     { to: "/billing", label: role === "patient" ? "My Billing" : "Billing" },
-    ...(canWrite ? [{ to: "/admin", label: "Admin" }] : []),
+    ...(canAccessAdmin ? [{ to: "/admin", label: "Admin" }] : []),
   ];
 
   if (!sessionHydrated) {

@@ -7,16 +7,16 @@ import { PatientsCard } from "@/features/patient/ui/PatientsCard";
 
 export function AdminPage() {
   const context = useCrm();
-  const canWrite = context.role === "doctor" || context.role === "admin";
+  const canAccessAdmin = context.role === "admin";
 
-  if (!canWrite) {
+  if (!canAccessAdmin) {
     return (
       <Card>
         <CardHeader>
           <CardTitle>Admin Workspace</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-mutedForeground">
-          Access denied. Login as doctor or admin to use write operations.
+          Access denied. Login as admin to use this workspace.
         </CardContent>
       </Card>
     );
@@ -26,7 +26,7 @@ export function AdminPage() {
     <div className="grid gap-4 md:grid-cols-2">
       <PatientsCard
         isAuthenticated={context.isAuthenticated}
-        canWrite
+        canWrite={canAccessAdmin}
         lookupPatientId={context.lookupPatientId}
         lastPatientId={context.lastPatientId}
         setLookupPatientId={context.setLookupPatientId}
@@ -39,20 +39,20 @@ export function AdminPage() {
       />
       <AppointmentsCard
         isAuthenticated={context.isAuthenticated}
-        canWrite
+        canWrite={canAccessAdmin}
         patientId={context.lastPatientId}
         onStatus={context.setStatus}
         onAppointmentCreated={context.setAppointmentId}
       />
       <MedicalRecordsCard
         isAuthenticated={context.isAuthenticated}
-        canWrite
+        canWrite={canAccessAdmin}
         patientId={context.lastPatientId}
         onStatus={context.setStatus}
       />
       <InvoicesCard
         isAuthenticated={context.isAuthenticated}
-        canWrite
+        canWrite={canAccessAdmin}
         patientId={context.lastPatientId}
         appointmentId={context.appointmentId}
         invoicePatientId={context.invoicePatientId}
